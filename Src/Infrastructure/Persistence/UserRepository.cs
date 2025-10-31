@@ -62,7 +62,7 @@ namespace TaskManagement.Infrastructure.Persistence
                     UserID = (int)reader["UserID"],
                     UserName = reader["UserName"].ToString() ?? "",
                     Email = reader["Email"].ToString() ?? "",
-                    // PasswordHash = reader["PasswordHash"].ToString() ?? "",
+                    PasswordHash = reader["PasswordHash"].ToString() ?? "",
                     Role = reader["Role"].ToString() ?? "",
                     Status = reader["Status"].ToString() ?? ""
                 });
@@ -108,7 +108,35 @@ namespace TaskManagement.Infrastructure.Persistence
     return rowsAffected > 0 ? "User updated successfully." : "No user found with the given ID.";
 }
 
-
+// In UserRepository class
+public async Task<User?> GetUserByEmailForLoginAsync(string email)
+{
+    using var conn = _db.GetConnection();
+    
+    // Use a stored procedure or direct SQL that includes PasswordHash
+    using var cmd = new SqlCommand("GetUserByEmailForLogin", conn) 
+    { 
+        CommandType = CommandType.StoredProcedure 
+    };
+    cmd.Parameters.AddWithValue("@Email", email);
+    
+    await conn.OpenAsync();
+    using var reader = await cmd.ExecuteReaderAsync();
+    
+    if (await reader.ReadAsync())
+    {
+        return new User 
+        {
+            UserID = (int)reader["UserID"],
+            UserName = reader["UserName"].ToString() ?? "",
+            Email = reader["Email"].ToString() ?? "",
+            PasswordHash = reader["PasswordHash"].ToString() ?? "",
+            Role = reader["Role"].ToString() ?? "",
+            Status = reader["Status"].ToString() ?? ""
+        };
+    }
+    return null;
+}
        
 
         public async Task<string> DeleteUserAsync(int userId)

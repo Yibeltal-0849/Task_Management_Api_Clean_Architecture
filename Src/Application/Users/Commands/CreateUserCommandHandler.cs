@@ -25,6 +25,7 @@ namespace TaskManagement.Application.Users.Commands.CreateUser
         public async Task<UserDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
             var dto = request.CreateUserDto;
+            
             var user = new User
             {
                 UserName = dto.UserName,

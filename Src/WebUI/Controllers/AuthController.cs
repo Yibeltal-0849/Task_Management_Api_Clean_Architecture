@@ -1,37 +1,38 @@
-// using Microsoft.AspNetCore.Mvc;
-// // using Task_Management.Persistence.Repositories;
-// using Task_Management.Domain.Entities;
-// // using Task_Management.Persistence.Data;
+using Microsoft.AspNetCore.Mvc;
+using MediatR;
+using Task_Management.Application.Users.Queries.ValidateUserLogin;
+using Task_Management.Application.DTOs;
 
-// namespace Task_Management.WebUI.Controllers
-// {
-//     [ApiController]
-//     [Route("api")]
-//     public class AuthController : ControllerBase
-//     {
-//         private readonly TaskManagement.Infrastructure.Persistence.UserRepository _userRepo;
+namespace Task_Management.WebUI.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AuthController : ControllerBase
+    {
+        private readonly IMediator _mediator;
 
-//         public AuthController(DbHelper dbHelper)
-//         {
-//             _userRepo = new TaskManagement.Infrastructure.Persistence.UserRepository(dbHelper);
-//         }
+        public AuthController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
 
-//         [HttpPost("login")]
-//         public IActionResult Login([FromBody] UserModel loginRequest)
-//         {
-//             var user = _userRepo.ValidateUserLogin(loginRequest.Email, loginRequest.PasswordHash);
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginDto dto)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-//             if (user == null)
-//                 return Unauthorized(new { message = "Invalid email or password" });
+            // Send login query to MediatR handler (CQRS)
+            var result = await _mediator.Send(new ValidateUserLoginQuery(dto.Email, dto.Password));
 
-//             // ✅ Return role and user info
-//             return Ok(new
-//             {
-//                 message = "Login successful",
-//                 userId = user.UserID,
-//                 userName = user.UserName,
-//                 role = user.Role
-//             });
-//         }
-//     }
-// }
+            if (result == null)
+                return Unauthorized(new { message = "Invalid email or password" });
+
+            return Ok(new
+            {
+                message = "Login successful",
+                user = result
+            });
+        }
+    }
+}

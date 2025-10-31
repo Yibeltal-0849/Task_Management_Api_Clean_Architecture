@@ -10,5 +10,6 @@ namespace Task_Management.Application.Interfaces
         Task<User?> GetUserByIdAsync(int id);
         Task <string>UpdateUserAsync(int userId, User user);
         Task<string> DeleteUserAsync(int userId);
+         Task<User?> GetUserByEmailForLoginAsync(string email);
     }
 }

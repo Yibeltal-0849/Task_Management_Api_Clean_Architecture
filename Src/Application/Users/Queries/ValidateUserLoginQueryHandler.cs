@@ -18,19 +18,37 @@ namespace Task_Management.Application.Users.Queries.ValidateUserLogin
             _repo = repo; _hasher = hasher; _mapper = mapper;
         }
 
-        public async Task<UserDto?> Handle(ValidateUserLoginQuery request, CancellationToken cancellationToken)
-        {
-            // We will ask repository for user by email and then verify password; repository can offer a GetByEmail method,
-            // but to keep minimal changes, use GetAll or add a method GetByEmailAsync — recommended to add it.
-            var user = (await _repo.GetAllUsersAsync()).FirstOrDefault(u => u.Email == request.Email);
-            if (user == null) return null;
+public async Task<UserDto?> Handle(ValidateUserLoginQuery request, CancellationToken cancellationToken)
+{
+    // Use the new dedicated method for login
+    var user = await _repo.GetUserByEmailForLoginAsync(request.Email);
 
-            if (_hasher.Verify(request.Password, user.PasswordHash))
-            {
-                return _mapper.Map<UserDto>(user);
-            }
+    if (user == null || user.Status != "Active")
+    {
+        Console.WriteLine($"No active user found with email: {request.Email}");
+        return null;
+    }
 
-            return null;
-        }
+    // Debug output
+    Console.WriteLine("======================================");
+    Console.WriteLine($"Request password: {request.Password}");
+    Console.WriteLine($"Stored hash: {user.PasswordHash}");
+    Console.WriteLine($"Verify result: {_hasher.Verify(request.Password, user.PasswordHash)}");
+    Console.WriteLine("======================================");
+
+    if (!_hasher.Verify(request.Password, user.PasswordHash))
+    {
+        Console.WriteLine("Password verification failed.");
+        return null;
+    }
+
+    Console.WriteLine("Password verification succeeded!");
+    
+    // Return user without password hash
+    var userDto = _mapper.Map<UserDto>(user);
+    return userDto;
+}
+
+
     }
 }

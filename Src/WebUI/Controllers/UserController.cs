@@ -56,12 +56,24 @@ public async Task<IActionResult> Update(int id, [FromBody] UpdateUserDto dto)
             return Ok(new { message = resultMessage });
         }
 
-        [HttpPost("login")]
+         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto dto)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            // Send login query to MediatR handler (CQRS)
             var result = await _mediator.Send(new ValidateUserLoginQuery(dto.Email, dto.Password));
-            if (result == null) return Unauthorized("Invalid credentials");
-            return Ok(result);
+
+            if (result == null)
+                return Unauthorized(new { message = "Invalid email or password" });
+
+            return Ok(new
+            {
+                message = "Login successful",
+                user = result
+            });
         }
+    
     }
 }
