@@ -42,15 +42,15 @@ namespace TaskManagement.API.Controllers
         public async Task<IActionResult> Update(int id, [FromBody] UpdateTaskDto dto)
         {
             if (id != dto.TaskID) return BadRequest("Task ID mismatch.");
-            await _mediator.Send(new UpdateTaskCommand(dto));
-            return NoContent();
+          var resultMessage = await _mediator.Send(new UpdateTaskCommand(dto));
+            return Ok(new { message = resultMessage });
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _mediator.Send(new DeleteTaskCommand(id));
-            return NoContent();
+           var resultMessage= await _mediator.Send(new DeleteTaskCommand(id));
+            return Ok(new { message = resultMessage });
         }
     }
 }

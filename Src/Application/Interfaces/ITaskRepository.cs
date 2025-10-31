@@ -11,7 +11,7 @@ namespace Task_Management.Application.Interfaces
         Task<List<DomainTasks>> GetTasksAsync();               
         Task<DomainTasks?> GetTaskByIdAsync(int id);            
         // Remove this duplicate line: Task<DomainTasks?> GetTaskByIdQuery(int id);            
-        Task UpdateTaskAsync(DomainTasks task);                  
-        Task DeleteTaskAsync(int id);                    
+        Task <string>UpdateTaskAsync(DomainTasks task);                  
+        Task <string>DeleteTaskAsync(int id);                    
     }
 }

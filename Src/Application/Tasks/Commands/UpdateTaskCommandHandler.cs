@@ -5,7 +5,7 @@ using DomainTasks = Task_Management.Domain.Entities.Tasks;
 
 namespace Task_Management.Application.Tasks.Commands.UpdateTask
 {
-    public class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand, Unit>
+    public class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand, string>
     {
         private readonly ITaskRepository _repo;
         private readonly IMapper _mapper;
@@ -16,11 +16,11 @@ namespace Task_Management.Application.Tasks.Commands.UpdateTask
             _mapper = mapper;
         }
 
-        public async Task<Unit> Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
+        public async Task<string> Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
         {
             var entity = _mapper.Map<DomainTasks>(request.UpdateTaskDto);
-            await _repo.UpdateTaskAsync(entity);
-            return Unit.Value;
+           return await _repo.UpdateTaskAsync(entity);
+             
         }
     }
 }

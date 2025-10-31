@@ -78,7 +78,7 @@ namespace Task_Management.Infrastructure.Persistence
             return null;
         }
 
-        public async Task UpdateTaskAsync(Tasks task)
+        public async Task<string> UpdateTaskAsync(Tasks task)
         {
             using var conn = _db.GetConnection();
             using var cmd = new SqlCommand("UpdateTask", conn) { CommandType = CommandType.StoredProcedure };
@@ -93,16 +93,20 @@ namespace Task_Management.Infrastructure.Persistence
             cmd.Parameters.AddWithValue("@DueDate", (object?)task.DueDate ?? DBNull.Value);
 
             await conn.OpenAsync();
-            await cmd.ExecuteNonQueryAsync();
-        }
+            var rowsAffected=await cmd.ExecuteNonQueryAsync();
+           return rowsAffected > 0 ? "Task updated successfully." : "No task found with the given ID.";
+}
 
-        public async Task DeleteTaskAsync(int id)
+        
+
+        public async Task<string> DeleteTaskAsync(int id)
         {
             using var conn = _db.GetConnection();
             using var cmd = new SqlCommand("DeleteTask", conn) { CommandType = CommandType.StoredProcedure };
             cmd.Parameters.AddWithValue("@TaskID", id);
             await conn.OpenAsync();
-            await cmd.ExecuteNonQueryAsync();
+            int rowsAffected= await cmd.ExecuteNonQueryAsync();
+            return rowsAffected > 0 ? "Task deleted successfully." : "No task found with the given ID.";
         }
     }
 }
